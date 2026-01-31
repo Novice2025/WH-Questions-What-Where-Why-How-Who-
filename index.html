@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>NEXTATION – WH-Questions (What, Where, Why, How, Who)</title>
+  <style>
+    :root {
+      /* NEXTATION WEBSITE — COLOUR SYSTEM (from your PDF) */
+      --bg-main: #02030b; /* Page background */
+      --bg-gradient: radial-gradient(circle at top, #1c1f3b 0%, #050716 45%, #02030b 100%);
+      /* Surfaces / Cards */
+      --card-bg: rgba(15, 18, 40, 0.92);        /* Lesson panels */
+      --card-soft-bg: rgba(18, 21, 50, 0.88);   /* Tab cards and navigation buttons */
+      /* Neon accents */
+      --accent-cyan: #4ef2ff;   /* Cyan highlight around edges */
+      --accent-pink: #ff2f92;   /* Magenta highlight for buttons */
+      --accent-green: #4dff9b;  /* Success / tab completed mark */
+      --accent-yello: #ffe25f;  /* Accent blended in text gradients */
+      --accent-purple: #aa5dff; /* Hover glows and edges */
+      /* Text and borders */
+      --muted: rgba(255,255,255,0.65);
+      --border-glow: rgba(120,120,255,0.45);
+      /* Shadows */
+      --shadow-strong: 0 0 36px rgba(130,80,255,0.6);
+      --shadow-soft: 0 0 20px rgba(0,0,0,0.65);
+      /* Radii and transitions */
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.28s ease-out;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:var(--bg-gradient);
+      color:#fff;
+      min-height:100vh;
+      padding:32px 24px; /* Increased padding for more overall space */
+      display:flex;
+      justify-content:center;
+      line-height:1.8; /* Increased line height for better readability */
+    }
+    .app{max-width:1100px;width:100%;}
+
+    /* HEADER */
+    .neon-header{
+      position:relative;
+      padding:22px 24px 18px;
+      border-radius:var(--radius-lg);
+      background:rgba(3,5,20,0.9);
+      box-shadow:var(--shadow-soft);
+      border:1px solid var(--border-glow);
+      margin-bottom:32px; /* Increased margin-bottom */
+      overflow:hidden;
+    }
+    .neon-header::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:linear-gradient(90deg,#00f5ff,#ff2f92,#ffe25f,#4dff9b);
+      opacity:0.5;
+      mix-blend-mode:screen;
+      pointer-events:none;
+      z-index:-1;
+    }
+    .header-main{display:flex;align-items:center;gap:20px;margin-bottom:12px;} /* Increased gap and margin */
+    .teacher-orb{
+      width:68px;height:68px;border-radius:50%;
+      background:radial-gradient(circle,#ffffff 0%,#00fff0 35%,#ff2f92 70%,#02030b 100%);
+      box-shadow:0 0 24px rgba(0,255,255,0.7),0 0 32px rgba(255,0,160,0.55);
+      flex-shrink:0;
+    }
+    .brand-title{
+      font-size:1.45rem;
+      background:linear-gradient(90deg,#4ef2ff,#ff2f92);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      font-weight:700;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      margin-bottom:6px;
+      line-height:1.2;
+    }
+    .lesson-title{
+      font-size:0.95rem;
+      color:var(--muted);
+      letter-spacing:0.03em;
+    }
+    .header-description{
+      font-size:0.9rem;
+      color:var(--muted);
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px solid rgba(255,255,255,0.1);
+    }
+
+    /* TABS NAVIGATION */
+    .tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-bottom:28px; /* Increased margin */
+    }
+    .tab-button{
+      background:var(--card-soft-bg);
+      color:var(--muted);
+      padding:10px 18px;
+      border-radius:var(--radius-md);
+      border:1px solid rgba(255,255,255,0.1);
+      cursor:pointer;
+      transition:var(--transition-fast);
+      font-weight:600;
+      font-size:0.9rem;
+      letter-spacing:0.02em;
+      box-shadow:var(--shadow-soft);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .tab-button:hover{
+      background:rgba(25, 28, 60, 0.95);
+      color:#fff;
+      border-color:var(--accent-cyan);
+      box-shadow:0 0 15px rgba(78,242,255,0.3);
+    }
+    .tab-button.active{
+      background:linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+      color:#fff;
+      border-color:var(--accent-cyan);
+      box-shadow:0 0 20px var(--accent-cyan);
+      font-weight:700;
+    }
+    .tab-button.completed .icon{color:var(--accent-green);}
+    .tab-button .icon{font-size:1.2em;}
+
+    /* LESSON PANELS */
+    .panels{
+      background:var(--card-bg);
+      border-radius:var(--radius-lg);
+      border:1px solid var(--border-glow);
+      box-shadow:var(--shadow-strong);
+      padding:32px; /* Increased padding */
+      position:relative;
+    }
+    .panel{display:none;animation:fadeIn 0.4s ease-out;}
+    .panel.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+    /* CONTENT BLOCKS */
+    .section-title{
+      font-size:1.6rem;
+      font-weight:700;
+      margin-bottom:18px; /* Increased margin */
+      background:linear-gradient(90deg,#4ef2ff,#ff2f92);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      line-height:1.3;
+    }
+    .section-sub{
+      font-size:1.1rem;
+      color:var(--accent-yello);
+      margin-bottom:24px; /* Increased margin */
+      font-weight:600;
+    }
+    .sub-title{
+      font-size:1.3rem;
+      font-weight:600;
+      color:var(--accent-cyan);
+      margin-top:32px; /* Increased margin */
+      margin-bottom:16px; /* Increased margin */
+      border-bottom:1px dashed rgba(78,242,255,0.3);
+      padding-bottom:8px;
+    }
+    p{margin-bottom:18px;} /* Increased margin for paragraphs */
+    ul{margin-bottom:18px;padding-left:25px;} /* Increased margin for lists */
+    li{margin-bottom:8px;} /* Increased margin for list items */
+    strong{color:#fff;}
+    em{color:var(--accent-yello);font-style:normal;}
+
+    .block-container{
+      background:rgba(255,255,255,0.08);
+      border-left:4px solid var(--accent-purple);
+      padding:18px 22px; /* Increased padding */
+      border-radius:var(--radius-sm);
+      margin-bottom:28px; /* Increased margin */
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .example-en{
+      font-size:1.25rem;
+      font-weight:700;
+      color:var(--accent-green);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .example-pt{
+      font-size:1rem;
+      color:var(--muted);
+      margin-top:6px;
+    }
+    .blocks-display{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+    .block-item{
+      background:rgba(78,242,255,0.15);
+      color:var(--accent-cyan);
+      padding:6px 12px;
+      border-radius:var(--radius-sm);
+      font-weight:600;
+      font-size:0.9rem;
+      border:1px solid rgba(78,242,255,0.4);
+    }
+    .super-tip{
+      background:rgba(255,255,0,0.1);
+      border-left:4px solid var(--accent-yello);
+      padding:16px 20px;
+      border-radius:var(--radius-sm);
+      margin-top:24px; /* Increased margin */
+      margin-bottom:28px; /* Increased margin */
+      color:var(--accent-yello);
+      font-size:0.95rem;
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+    }
+    .super-tip .emoji{font-size:1.5em;line-height:1;}
+
+    /* MICRO PRACTICE */
+    .micro-practice-section{
+      background:var(--card-soft-bg);
+      border-radius:var(--radius-md);
+      padding:24px; /* Increased padding */
+      margin-top:32px; /* Increased margin */
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:var(--shadow-soft);
+    }
+    .micro-practice-section h4{
+      font-size:1.15rem;
+      color:var(--accent-pink);
+      margin-bottom:18px; /* Increased margin */
+      font-weight:700;
+    }
+    .micro-practice-section .instruction{
+      font-size:0.95rem;
+      color:var(--muted);
+      margin-bottom:20px; /* Increased margin */
+    }
+    .practice-item{
+      margin-bottom:24px; /* Increased margin */
+      padding-bottom:18px;
+      border-bottom:1px dashed rgba(255,255,255,0.1);
+    }
+    .practice-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+    .practice-question{
+      font-size:1.05rem;
+      color:#fff;
+      margin-bottom:12px; /* Increased margin */
+      font-weight:600;
+    }
+    .practice-inputs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    .practice-inputs input{
+      background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.3);
+      border-radius:var(--radius-sm);
+      padding:8px 12px;
+      color:#fff;
+      font-size:1rem;
+      flex-grow:1;
+      min-width:120px;
+      max-width:200px;
+      transition:var(--transition-fast);
+    }
+    .practice-inputs input:focus{
+      outline:none;
+      border-color:var(--accent-cyan);
+      box-shadow:0 0 8px var(--accent-cyan);
+      background:rgba(78,242,255,0.1);
+    }
+    .practice-inputs .separator{
+      color:var(--muted);
+      font-size:1rem;
+      font-weight:600;
+    }
+    .check-button{
+      background:var(--accent-pink);
+      color:#fff;
+      padding:10px 20px;
+      border-radius:var(--radius-md);
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      font-size:0.95rem;
+      transition:var(--transition-med);
+      box-shadow:0 0 15px rgba(255,47,146,0.4);
+      margin-top:20px; /* Increased margin */
+    }
+    .check-button:hover{
+      background:linear-gradient(90deg, #ff2f92, #aa5dff);
+      box-shadow:0 0 20px rgba(255,47,146,0.6);
+      transform:translateY(-2px);
+    }
+    .feedback-message{
+      margin-top:15px; /* Increased margin */
+      font-size:0.95rem;
+      font-weight:600;
+      min-height:20px;
+    }
+
+    /* GENERAL EXERCISE SECTION */
+    .exercise-section{
+      background:var(--card-soft-bg);
+      border-radius:var(--radius-md);
+      padding:28px; /* Increased padding */
+      margin-top:36px; /* Increased margin */
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:var(--shadow-soft);
+    }
+    .exercise-section h3{
+      font-size:1.3rem;
+      color:var(--accent-green);
+      margin-bottom:20px; /* Increased margin */
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .exercise-section .instruction{
+      font-size:0.95rem;
+      color:var(--muted);
+      margin-bottom:24px; /* Increased margin */
+    }
+    .exercise-item{
+      margin-bottom:24px; /* Increased margin */
+    }
+    .exercise-item label{
+      display:block;
+      font-size:1.05rem;
+      color:#fff;
+      margin-bottom:10px; /* Increased margin */
+      font-weight:600;
+    }
+    .exercise-item input[type="text"]{
+      width:100%;
+      background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.3);
+      border-radius:var(--radius-sm);
+      padding:10px 15px;
+      color:#fff;
+      font-size:1rem;
+      transition:var(--transition-fast);
+    }
+    .exercise-item input[type="text"]:focus{
+      outline:none;
+      border-color:var(--accent-cyan);
+      box-shadow:0 0 8px var(--accent-cyan);
+      background:rgba(78,242,255,0.1);
+    }
+    .exercise-feedback{
+      margin-top:20px; /* Increased margin */
+      font-size:1rem;
+      font-weight:600;
+      min-height:20px;
+    }
+
+    /* WRITING AREA */
+    .writing-area-container{
+      background:var(--card-soft-bg);
+      border-radius:var(--radius-md);
+      padding:28px; /* Increased padding */
+      margin-top:36px; /* Increased margin */
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:var(--shadow-soft);
+    }
+    .writing-area-container h3{
+      font-size:1.3rem;
+      color:var(--accent-yello);
+      margin-bottom:20px; /* Increased margin */
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .writing-area-container .instruction{
+      font-size:0.95rem;
+      color:var(--muted);
+      margin-bottom:24px; /* Increased margin */
+    }
+    textarea#write-area{
+      width:100%;
+      min-height:180px;
+      background:rgba(0,0,0,0.3);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:var(--radius-sm);
+      padding:15px;
+      color:#fff;
+      font-size:1rem;
+      line-height:1.6;
+      resize:vertical;
+      transition:var(--transition-fast);
+    }
+    textarea#write-area:focus{
+      outline:none;
+      border-color:var(--accent-purple);
+      box-shadow:0 0 10px var(--accent-purple);
+      background:rgba(50,0,80,0.3);
+    }
+    .char-counter{
+      font-size:0.85rem;
+      color:var(--muted);
+      text-align:right;
+      margin-top:8px;
+    }
+
+    /* AUDIO PRACTICE */
+    .audio-practice-section{
+      background:var(--card-soft-bg);
+      border-radius:var(--radius-md);
+      padding:28px; /* Increased padding */
+      margin-top:36px; /* Increased margin */
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:var(--shadow-soft);
+      text-align:center;
+    }
+    .audio-practice-section h3{
+      font-size:1.3rem;
+      color:var(--accent-cyan);
+      margin-bottom:20px; /* Increased margin */
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .audio-practice-section .instruction{
+      font-size:0.95rem;
+      color:var(--muted);
+      margin-bottom:24px; /* Increased margin */
+    }
+    .record-button{
+      background:var(--accent-pink);
+      color:#fff;
+      padding:15px 30px;
+      border-radius:var(--radius-lg);
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      font-size:1.1rem;
+      transition:var(--transition-med);
+      box-shadow:0 0 20px rgba(255,47,146,0.4);
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:15px;
+    }
+    .record-button:hover{
+      background:linear-gradient(90deg, #ff2f92, #aa5dff);
+      box-shadow:0 0 25px rgba(255,47,146,0.6);
+      transform:translateY(-3px);
+    }
+    .record-button.recording{
+      background:linear-gradient(90deg, #ff2f92, #ff8aa8);
+      box-shadow:0 0 30px rgba(255,47,146,0.8);
+      animation:pulse 1.5s infinite;
+    }
+    @keyframes pulse{
+      0%{transform:scale(1);}
+      50%{transform:scale(1.03);}
+      100%{transform:scale(1);}
+    }
+    .record-status{
+      font-size:0.9rem;
+      color:var(--muted);
+      margin-top:10px;
+    }
+    .reset-button{
+      background:none;
+      border:1px solid rgba(255,255,255,0.2);
+      color:var(--muted);
+      padding:8px 15px;
+      border-radius:var(--radius-md);
+      cursor:pointer;
+      font-size:0.85rem;
+      margin-top:15px;
+      transition:var(--transition-fast);
+    }
+    .reset-button:hover{
+      border-color:var(--accent-cyan);
+      color:var(--accent-cyan);
+    }
+
+    /* FOOTER NAVIGATION */
+    .footer-nav{
+      display:flex;
+      justify-content:space-between;
+      margin-top:32px; /* Increased margin */
+      padding-top:24px;
+      border-top:1px solid rgba(255,255,255,0.1);
+    }
+    .nav-button{
+      background:var(--card-soft-bg);
+      color:#fff;
+      padding:12px 25px;
+      border-radius:var(--radius-md);
+      border:1px solid var(--border-glow);
+      cursor:pointer;
+      font-weight:600;
+      font-size:0.95rem;
+      transition:var(--transition-fast);
+      box-shadow:var(--shadow-soft);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .nav-button:hover{
+      border-color:var(--accent-purple);
+      box-shadow:0 0 15px rgba(170,93,255,0.4);
+      transform:translateY(-2px);
+    }
+    .nav-button:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+      box-shadow:none;
+      transform:none;
+    }
+    .nav-button.next{background:var(--accent-purple);}
+    .nav-button.next:hover{background:linear-gradient(90deg, #aa5dff, #ff2f92);}
+
+    /* EXPORT BAR */
+    .export-bar{
+      display:flex;
+      justify-content:flex-end;
+      gap:15px;
+      margin-top:24px; /* Increased margin */
+      padding-top:20px;
+      border-top:1px dashed rgba(255,255,255,0.1);
+    }
+    .export-button{
+      background:var(--card-soft-bg);
+      color:var(--accent-cyan);
+      padding:10px 18px;
+      border-radius:var(--radius-md);
+      border:1px solid var(--accent-cyan);
+      cursor:pointer;
+      font-weight:600;
+      font-size:0.9rem;
+      transition:var(--transition-fast);
+      box-shadow:0 0 10px rgba(78,242,255,0.2);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .export-button:hover{
+      background:rgba(78,242,255,0.15);
+      box-shadow:0 0 15px rgba(78,242,255,0.4);
+      transform:translateY(-1px);
+    }
+
+    /* FOOTER META */
+    .footer-meta{
+      text-align:center;
+      margin-top:40px; /* Increased margin */
+      font-size:0.8rem;
+      color:var(--muted);
+      padding-top:20px;
+      border-top:1px solid rgba(255,255,255,0.05);
+    }
+
+    /* RESPONSIVENESS */
+    @media (max-width: 768px) {
+      body{padding:16px;}
+      .neon-header{padding:18px 20px 14px;margin-bottom:24px;}
+      .header-main{flex-direction:column;text-align:center;gap:15px;}
+      .teacher-orb{width:58px;height:58px;}
+      .brand-title{font-size:1.2rem;}
+      .lesson-title{font-size:0.85rem;}
+      .tabs{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:20px;}
+      .tab-button{padding:10px 15px;font-size:0.85rem;}
+      .panels{padding:20px;}
+      .section-title{font-size:1.4rem;margin-bottom:15px;}
+      .section-sub{font-size:1rem;margin-bottom:20px;}
+      .sub-title{font-size:1.1rem;margin-top:28px;margin-bottom:12px;}
+      p{margin-bottom:15px;}
+      .block-container{padding:15px 18px;margin-bottom:20px;}
+      .example-en{font-size:1.1rem;}
+      .example-pt{font-size:0.9rem;}
+      .super-tip{padding:12px 15px;margin-top:20px;margin-bottom:24px;font-size:0.9rem;}
+      .micro-practice-section{padding:20px;margin-top:28px;}
+      .micro-practice-section h4{font-size:1.05rem;margin-bottom:15px;}
+      .practice-item{margin-bottom:20px;padding-bottom:15px;}
+      .practice-question{font-size:1rem;margin-bottom:10px;}
+      .practice-inputs input{min-width:100%;max-width:none;}
+      .check-button{padding:8px 18px;font-size:0.9rem;margin-top:15px;}
+      .exercise-section{padding:20px;margin-top:28px;}
+      .exercise-section h3{font-size:1.15rem;margin-bottom:15px;}
+      .exercise-item label{font-size:1rem;margin-bottom:8px;}
+      .writing-area-container{padding:20px;margin-top:28px;}
+      .writing-area-container h3{font-size:1.15rem;margin-bottom:15px;}
+      textarea#write-area{min-height:150px;}
+      .audio-practice-section{padding:20px;margin-top:28px;}
+      .audio-practice-section h3{font-size:1.15rem;margin-bottom:15px;}
+      .record-button{padding:12px 25px;font-size:1rem;}
+      .footer-nav{flex-direction:column;gap:12px;margin-top:28px;padding-top:20px;}
+      .nav-button{width:100%;justify-content:center;}
+      .export-bar{flex-direction:column;gap:10px;margin-top:20px;padding-top:15px;}
+      .export-button{width:100%;justify-content:center;}
+      .footer-meta{margin-top:30px;padding-top:15px;}
+    }
+  </style>
+  <!-- JS PDF and HTML2Canvas for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="neon-header">
+      <div class="header-main">
+        <div class="teacher-orb"></div>
+        <div>
+          <h1 class="brand-title">NEXTATION</h1>
+          <p class="lesson-title">Desvendando o Inglês: Perguntas WH- (What, Where, Why, How, Who)</p>
+        </div>
+      </div>
+      <p class="header-description">
+        Aprenda a fazer perguntas essenciais em inglês usando as palavras WH-. Entenda a estrutura, pratique a construção e use-as com confiança no seu dia a dia. É nosso! 🚀
+      </p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-button active" data-tab="overview">🧠 Overview</button>
+      <button class="tab-button" data-tab="what-time">⏰ What time...?</button>
+      <button class="tab-button" data-tab="where-do">🏠 Where do...?</button>
+      <button class="tab-button" data-tab="why-did">🏃‍♂️ Why did...?</button>
+      <button class="tab-button" data-tab="how-much">💰 How much...?</button>
+      <button class="tab-button" data-tab="who-are">👋 Who are...?</button>
+      <button class="tab-button" data-tab="practice-time">✍️ Practice Time!</button>
+      <button class="tab-button" data-tab="talk-it-out">🗣️ Talk it Out!</button>
+    </nav>
+
+    <main class="panels">
+      <!-- OVERVIEW TAB -->
+      <section id="overview" class="panel active">
+        <div class="card-inner">
+          <h2 class="section-title">🧠 Overview: WH-Questions (A Chave para a Informação!)</h2>
+          <p>
+            As <strong>WH-Questions</strong> são as perguntas que começam com "WH" (ou "How") e servem para pedir informações específicas. Elas são a sua "lanterna" para iluminar exatamente o que você quer saber! 💡
+          </p>
+          <p>
+            Em português, usamos "Quem?", "Onde?", "Quando?", "Por quê?", "Como?", "O quê?". Em inglês, temos uma estrutura muito clara que, uma vez dominada, vai abrir um mundo de conversas para você!
+          </p>
+
+          <h3 class="sub-title">A Estrutura Mágica das WH-Questions ✨</h3>
+          <p>
+            A regra de ouro para a maioria das WH-Questions é:
+          </p>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">👉</span> WH-Word + Auxiliary Verb + Subject + Main Verb (Base Form)
+            </div>
+            <div class="example-pt">
+              (Palavra WH + Verbo Auxiliar + Sujeito + Verbo Principal)
+            </div>
+          </div>
+          <p>
+            Ou, se a pergunta for com o verbo "To Be" (am, is, are, was, were):
+          </p>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">👉</span> WH-Word + To Be (Am/Is/Are/Was/Were) + Subject
+            </div>
+            <div class="example-pt">
+              (Palavra WH + Verbo To Be + Sujeito)
+            </div>
+          </div>
+          <p>
+            Lembra da nossa aula de perguntas com DO/DOES/DID e TO BE? É a mesma lógica, mas agora com uma "palavra-chave" no começo!
+          </p>
+          <div class="super-tip">
+            <span class="emoji">💡</span>
+            <strong>É nosso!</strong> Imagine que o <em>WH-word</em> é a pergunta em si, e o <em>Auxiliary Verb</em> (ou o <em>To Be</em>) é o "botão de ligar" que mostra que é uma pergunta, e não uma afirmação. Sem ele, a frase fica "capenga"!
+          </div>
+
+          <h3 class="sub-title">Walkthrough: Construindo uma WH-Question</h3>
+          <p>Vamos construir a pergunta "Onde você trabalha?"</p>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">1.</span> Comece com a Palavra WH: <strong>Where</strong>
+            </div>
+            <div class="example-pt">
+              (Onde)
+            </div>
+          </div>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">2.</span> Adicione o Auxiliar (Present Simple, para "você"): <strong>do</strong>
+            </div>
+            <div class="example-pt">
+              (O "botão de ligar" para "você" no presente)
+            </div>
+          </div>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">3.</span> Coloque o Sujeito: <strong>you</strong>
+            </div>
+            <div class="example-pt">
+              (Você)
+            </div>
+          </div>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">4.</span> Finalize com o Verbo Principal (base form): <strong>work</strong>
+            </div>
+            <div class="example-pt">
+              (Trabalha)
+            </div>
+          </div>
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">🎉</span> Resultado: <strong>Where do you work?</strong>
+            </div>
+            <div class="example-pt">
+              (Onde você trabalha?)
+            </div>
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "O que ela faz?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> O que ela faz?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="overview-ex1-1" placeholder="WH-Word">
+                <span class="separator">|</span>
+                <input type="text" id="overview-ex1-2" placeholder="Auxiliar">
+                <span class="separator">|</span>
+                <input type="text" id="overview-ex1-3" placeholder="Subject">
+                <span class="separator">|</span>
+                <input type="text" id="overview-ex1-4" placeholder="Main Verb">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('overview-ex1', ['What', 'does', 'she', 'do'], 'What does she do?')">Verificar</button>
+              <div id="overview-ex1-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta com "To Be"!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "Onde ele está?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> Onde ele está?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="overview-ex2-1" placeholder="WH-Word">
+                <span class="separator">|</span>
+                <input type="text" id="overview-ex2-2" placeholder="To Be (is/are)">
+                <span class="separator">|</span>
+                <input type="text" id="overview-ex2-3" placeholder="Subject">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('overview-ex2', ['Where', 'is', 'he'], 'Where is he?')">Verificar</button>
+              <div id="overview-ex2-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: What time do you start work? -->
+      <section id="what-time" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">⏰ What time do you start work?</h2>
+          <p class="section-sub">Perguntando sobre horários de rotina.</p>
+
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">🔊</span> <button class="play-audio-button" onclick="speak('What time do you start work?')">▶️</button>
+              <strong>What time</strong> | <strong>do</strong> | <strong>you</strong> | <strong>start</strong> | <strong>work?</strong>
+            </div>
+            <div class="example-pt">
+              Português: Que horas você começa a trabalhar?
+            </div>
+            <div class="blocks-display">
+              <span class="block-item">What time</span>
+              <span class="block-item">do</span>
+              <span class="block-item">you</span>
+              <span class="block-item">start</span>
+              <span class="block-item">work?</span>
+            </div>
+          </div>
+          <p>
+            Usamos <strong>"What time...?"</strong> para perguntar sobre horários específicos. Como é uma rotina (Present Simple), precisamos do auxiliar <strong>"do"</strong>.
+          </p>
+          <div class="super-tip">
+            <span class="emoji">🤔</span>
+            <strong>Imagine que...</strong> "What time" é como um pacote de "Que horas", e o "do" é o seu sinal de que a pergunta é sobre o presente e uma ação comum.
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "Que horas você acorda?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> Que horas você acorda?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="what-time-ex1-1" placeholder="What time">
+                <span class="separator">|</span>
+                <input type="text" id="what-time-ex1-2" placeholder="do">
+                <span class="separator">|</span>
+                <input type="text" id="what-time-ex1-3" placeholder="you">
+                <span class="separator">|</span>
+                <input type="text" id="what-time-ex1-4" placeholder="get up">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('what-time-ex1', ['What time', 'do', 'you', 'get up'], 'What time do you get up?')">Verificar</button>
+              <div id="what-time-ex1-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Where do you live? -->
+      <section id="where-do" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">🏠 Where do you live?</h2>
+          <p class="section-sub">Perguntando sobre localização ou residência.</p>
+
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">🔊</span> <button class="play-audio-button" onclick="speak('Where do you live?')">▶️</button>
+              <strong>Where</strong> | <strong>do</strong> | <strong>you</strong> | <strong>live?</strong>
+            </div>
+            <div class="example-pt">
+              Português: Onde você mora?
+            </div>
+            <div class="blocks-display">
+              <span class="block-item">Where</span>
+              <span class="block-item">do</span>
+              <span class="block-item">you</span>
+              <span class="block-item">live?</span>
+            </div>
+          </div>
+          <p>
+            <strong>"Where...?"</strong> é a pergunta para saber "onde". Mais uma vez, para uma informação geral no presente, usamos o auxiliar <strong>"do"</strong>.
+          </p>
+          <div class="super-tip">
+            <span class="emoji">🎯</span>
+            <strong>Foco!</strong> Em português, você só diz "Onde você mora?". Em inglês, o "do" é essencial para indicar que é uma pergunta sobre uma ação no presente.
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "Onde eles trabalham?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> Onde eles trabalham?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="where-do-ex1-1" placeholder="Where">
+                <span class="separator">|</span>
+                <input type="text" id="where-do-ex1-2" placeholder="do">
+                <span class="separator">|</span>
+                <input type="text" id="where-do-ex1-3" placeholder="they">
+                <span class="separator">|</span>
+                <input type="text" id="where-do-ex1-4" placeholder="work">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('where-do-ex1', ['Where', 'do', 'they', 'work'], 'Where do they work?')">Verificar</button>
+              <div id="where-do-ex1-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Why did he leave early? -->
+      <section id="why-did" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">🏃‍♂️ Why did he leave early?</h2>
+          <p class="section-sub">Perguntando sobre o motivo de uma ação no passado.</p>
+
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">🔊</span> <button class="play-audio-button" onclick="speak('Why did he leave early?')">▶️</button>
+              <strong>Why</strong> | <strong>did</strong> | <strong>he</strong> | <strong>leave</strong> | <strong>early?</strong>
+            </div>
+            <div class="example-pt">
+              Português: Por que ele saiu cedo?
+            </div>
+            <div class="blocks-display">
+              <span class="block-item">Why</span>
+              <span class="block-item">did</span>
+              <span class="block-item">he</span>
+              <span class="block-item">leave</span>
+              <span class="block-item">early?</span>
+            </div>
+          </div>
+          <p>
+            Para perguntar "por quê?" (<strong>"Why?"</strong>) sobre uma ação que já aconteceu (Past Simple), usamos o auxiliar <strong>"did"</strong>. Lembre-se que, com "did", o verbo principal volta para a forma base (não fica no passado!).
+          </p>
+          <div class="super-tip">
+            <span class="emoji">⚠️</span>
+            <strong>Cuidado!</strong> Um erro comum é dizer "Why did he left early?". O "did" já carrega o passado, então o "leave" fica na base! É nosso "duplo passado" que não existe em inglês!
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "Por que ela chorou?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> Por que ela chorou?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="why-did-ex1-1" placeholder="Why">
+                <span class="separator">|</span>
+                <input type="text" id="why-did-ex1-2" placeholder="did">
+                <span class="separator">|</span>
+                <input type="text" id="why-did-ex1-3" placeholder="she">
+                <span class="separator">|</span>
+                <input type="text" id="why-did-ex1-4" placeholder="cry">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('why-did-ex1', ['Why', 'did', 'she', 'cry'], 'Why did she cry?')">Verificar</button>
+              <div id="why-did-ex1-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: How much does it cost? -->
+      <section id="how-much" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">💰 How much does it cost?</h2>
+          <p class="section-sub">Perguntando sobre preço ou quantidade (para incontáveis).</p>
+
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">🔊</span> <button class="play-audio-button" onclick="speak('How much does it cost?')">▶️</button>
+              <strong>How much</strong> | <strong>does</strong> | <strong>it</strong> | <strong>cost?</strong>
+            </div>
+            <div class="example-pt">
+              Português: Quanto custa?
+            </div>
+            <div class="blocks-display">
+              <span class="block-item">How much</span>
+              <span class="block-item">does</span>
+              <span class="block-item">it</span>
+              <span class="block-item">cost?</span>
+            </div>
+          </div>
+          <p>
+            <strong>"How much...?"</strong> é a forma de perguntar "quanto" para coisas incontáveis ou para o preço. Como o sujeito é "it" (o objeto), usamos o auxiliar <strong>"does"</strong>.
+          </p>
+          <div class="super-tip">
+            <span class="emoji">🛒</span>
+            <strong>No dia a dia:</strong> Essa é uma pergunta super útil para compras, restaurantes, etc. É nosso "Quanto que é?".
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "Quanto tempo leva?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> Quanto tempo leva?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="how-much-ex1-1" placeholder="How much time">
+                <span class="separator">|</span>
+                <input type="text" id="how-much-ex1-2" placeholder="does">
+                <span class="separator">|</span>
+                <input type="text" id="how-much-ex1-3" placeholder="it">
+                <span class="separator">|</span>
+                <input type="text" id="how-much-ex1-4" placeholder="take">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('how-much-ex1', ['How much time', 'does', 'it', 'take'], 'How much time does it take?')">Verificar</button>
+              <div id="how-much-ex1-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Who are you waiting for? -->
+      <section id="who-are" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">👋 Who are you waiting for?</h2>
+          <p class="section-sub">Perguntando sobre pessoas, com preposição no final.</p>
+
+          <div class="block-container">
+            <div class="example-en">
+              <span class="emoji">🔊</span> <button class="play-audio-button" onclick="speak('Who are you waiting for?')">▶️</button>
+              <strong>Who</strong> | <strong>are</strong> | <strong>you</strong> | <strong>waiting for?</strong>
+            </div>
+            <div class="example-pt">
+              Português: Você está esperando quem?
+            </div>
+            <div class="blocks-display">
+              <span class="block-item">Who</span>
+              <span class="block-item">are</span>
+              <span class="block-item">you</span>
+              <span class="block-item">waiting for?</span>
+            </div>
+          </div>
+          <p>
+            <strong>"Who...?"</strong> é para perguntar "quem". Aqui, estamos usando o Present Continuous ("está esperando"), então o verbo "to be" (<strong>"are"</strong>) vem depois do "Who".
+          </p>
+          <p>
+            A grande sacada aqui é a preposição <strong>"for"</strong> no final! Em português, a gente coloca "por" antes do "quem" ("Por quem você está esperando?"), mas em inglês, é super comum a preposição ir para o final da frase em perguntas.
+          </p>
+          <div class="super-tip">
+            <span class="emoji">🤯</span>
+            <strong>É nosso!</strong> Não se assuste com a preposição no final! É 100% natural em inglês. Pense em "What are you looking <em>at</em>?", "Who are you talking <em>to</em>?".
+          </div>
+
+          <div class="micro-practice-section">
+            <h4>Micro-Prática: Monte a Pergunta!</h4>
+            <p class="instruction">Preencha os blocos para formar a pergunta "Com quem você está falando?"</p>
+            <div class="practice-item">
+              <div class="practice-question">
+                <span class="emoji">❓</span> Com quem você está falando?
+              </div>
+              <div class="practice-inputs">
+                <input type="text" id="who-are-ex1-1" placeholder="Who">
+                <span class="separator">|</span>
+                <input type="text" id="who-are-ex1-2" placeholder="are">
+                <span class="separator">|</span>
+                <input type="text" id="who-are-ex1-3" placeholder="you">
+                <span class="separator">|</span>
+                <input type="text" id="who-are-ex1-4" placeholder="talking to?">
+              </div>
+              <button class="check-button" onclick="checkMicroPractice('who-are-ex1', ['Who', 'are', 'you', 'talking to?'], 'Who are you talking to?')">Verificar</button>
+              <div id="who-are-ex1-feedback" class="feedback-message"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRACTICE TIME TAB -->
+      <section id="practice-time" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">✍️ Practice Time! Hora de Fixar!</h2>
+          <p class="section-sub">Vamos praticar a construção de diferentes WH-Questions.</p>
+
+          <div class="exercise-section">
+            <h3><span class="emoji">📝</span> Complete as Frases!</h3>
+            <p class="instruction">Preencha as lacunas para formar a pergunta correta. Atenção ao auxiliar e ao tempo verbal!</p>
+
+            <div class="exercise-item">
+              <label for="write-ex1-1">1. _______ do you usually go on vacation?</label>
+              <input type="text" id="write-ex1-1" placeholder="Sua resposta aqui">
+            </div>
+            <div class="exercise-item">
+              <label for="write-ex1-2">2. _______ is your favorite movie?</label>
+              <input type="text" id="write-ex1-2" placeholder="Sua resposta aqui">
+            </div>
+            <div class="exercise-item">
+              <label for="write-ex1-3">3. _______ did you start learning English?</label>
+              <input type="text" id="write-ex1-3" placeholder="Sua resposta aqui">
+            </div>
+            <div class="exercise-item">
+              <label for="write-ex1-4">4. _______ are they doing right now?</label>
+              <input type="text" id="write-ex1-4" placeholder="Sua resposta aqui">
+            </div>
+            <div class="exercise-item">
+              <label for="write-ex1-5">5. _______ can I help you?</label>
+              <input type="text" id="write-ex1-5" placeholder="Sua resposta aqui">
+            </div>
+            <button class="check-button" onclick="checkPracticeTimeExercise()">Verificar Respostas</button>
+            <div id="write-ex1-feedback" class="exercise-feedback"></div>
+          </div>
+
+          <div class="writing-area-container">
+            <h3><span class="emoji">✏️</span> Escreva Suas Próprias Perguntas!</h3>
+            <p class="instruction">Crie 3 a 5 WH-Questions diferentes sobre seu dia, seus planos ou curiosidades. Use as palavras WH- que aprendemos.</p>
+            <textarea id="write-area" placeholder="Ex: What are you doing tomorrow? Where did you go last weekend?"></textarea>
+            <div id="char-counter" class="char-counter">0 caracteres</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TALK IT OUT TAB -->
+      <section id="talk-it-out" class="panel">
+        <div class="card-inner">
+          <h2 class="section-title">🗣️ Talk it Out! Pratique sua Fluência!</h2>
+          <p class="section-sub">A melhor forma de fixar é falando! Use as WH-Questions em voz alta.</p>
+
+          <div class="audio-practice-section">
+            <h3><span class="emoji">🎙️</span> Momento de Prática Oral</h3>
+            <p class="instruction">
+              Clique no botão abaixo para simular um "momento de gravação". Fale em voz alta as WH-Questions que você aprendeu e crie novas. Tente fazer perguntas para si mesmo ou imagine uma conversa.
+            </p>
+            <button id="record-btn" class="record-button" onclick="toggleRecord()">
+              <span id="record-dot">⏺️</span> <span id="record-text">Marcar momento de prática</span>
+            </button>
+            <p id="audio-status" class="record-status">Nenhum áudio real é gravado – use o botão como compromisso de prática em voz alta. 🎧</p>
+            <button class="reset-button" onclick="resetPractice()">Resetar Prática</button>
+          </div>
+
+          <div class="super-tip">
+            <span class="emoji">🌟</span>
+            <strong>Dica NEXTATION:</strong> A fluência vem com a prática! Quanto mais você fala, mesmo sozinho, mais natural as estruturas se tornam. Pergunte tudo!
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-nav">
+      <button class="nav-button" id="prev-tab-button" onclick="changeTab(-1)" disabled>
+        <span class="emoji">◀️</span> Anterior
+      </button>
+      <button class="nav-button next" id="next-tab-button" onclick="changeTab(1)">
+        Próximo <span class="emoji">▶️</span>
+      </button>
+    </footer>
+
+    <div class="export-bar">
+      <button class="export-button" onclick="copyToSpreadsheet()">
+        <span class="emoji">📋</span> Copiar para Planilha
+      </button>
+      <button class="export-button" onclick="exportPdf()">
+        <span class="emoji">📄</span> Exportar para PDF
+      </button>
+    </div>
+
+    <div class="footer-meta">
+      NEXTATION © 2026. Todos os direitos reservados.
+    </div>
+  </div>
+
+  <script>
+    const tabOrder = [
+      'overview',
+      'what-time',
+      'where-do',
+      'why-did',
+      'how-much',
+      'who-are',
+      'practice-time',
+      'talk-it-out'
+    ];
+    let currentTabIndex = 0;
+
+    function showTab(tabId) {
+      document.querySelectorAll('.panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.getElementById(tabId).classList.add('active');
+
+      document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('active');
+      });
+      document.querySelector(`.tab-button[data-tab="${tabId}"]`).classList.add('active');
+
+      currentTabIndex = tabOrder.indexOf(tabId);
+      updateNavigationButtons();
+    }
+
+    function changeTab(direction) {
+      const nextIndex = currentTabIndex + direction;
+      if (nextIndex >= 0 && nextIndex < tabOrder.length) {
+        showTab(tabOrder[nextIndex]);
+      }
+    }
+
+    function updateNavigationButtons() {
+      document.getElementById('prev-tab-button').disabled = currentTabIndex === 0;
+      document.getElementById('next-tab-button').disabled = currentTabIndex === tabOrder.length - 1;
+    }
+
+    document.querySelectorAll('.tab-button').forEach(button => {
+      button.addEventListener('click', () => {
+        showTab(button.dataset.tab);
+      });
+    });
+
+    // Text-to-Speech function
+    function speak(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US'; // Set language to US English
+      utterance.rate = 0.9; // Slightly slower for clarity
+      speechSynthesis.speak(utterance);
+    }
+
+    // Helper to normalize input for comparison
+    function normalizeSimple(text) {
+      return text.toLowerCase().replace(/[.,!?\s]/g, '').trim();
+    }
+
+    // Micro Practice Check Function
+    function checkMicroPractice(exerciseId, correctAnswers, fullSentence) {
+      let allCorrect = true;
+      const inputs = [];
+      for (let i = 1; i <= correctAnswers.length; i++) {
+        const input = document.getElementById(`${exerciseId}-${i}`);
+        inputs.push(input);
+        if (input && normalizeSimple(input.value) !== normalizeSimple(correctAnswers[i - 1])) {
+          allCorrect = false;
+        }
+      }
+      const feedback = document.getElementById(`${exerciseId}-feedback`);
+
+      if (feedback) {
+        if (allCorrect) {
+          feedback.textContent = `Perfeito! "${fullSentence}" ✅`;
+          feedback.style.color = '#4dff9b';
+          inputs.forEach(input => input.style.borderColor = '#4dff9b'); // Green border on success
+        } else {
+          feedback.textContent = `Quase. Tente novamente. A frase completa é: "${fullSentence}"`;
+          feedback.style.color = '#ff8aa8';
+          inputs.forEach((input, index) => {
+            if (normalizeSimple(input.value) !== normalizeSimple(correctAnswers[index])) {
+              input.style.borderColor = '#ff8aa8'; // Red border for incorrect
+            } else {
+              input.style.borderColor = 'rgba(255,255,255,0.3)'; // Default for correct parts
+            }
+          });
+        }
+      }
+    }
+
+    // Practice Time Exercise Check Function
+    function checkPracticeTimeExercise() {
+      const q1 = document.getElementById('write-ex1-1').value;
+      const q2 = document.getElementById('write-ex1-2').value;
+      const q3 = document.getElementById('write-ex1-3').value;
+      const q4 = document.getElementById('write-ex1-4').value;
+      const q5 = document.getElementById('write-ex1-5').value;
+      const feedback = document.getElementById('write-ex1-feedback');
+
+      const targets = [
+        'Where do you usually go on vacation?',
+        'What is your favorite movie?',
+        'When did you start learning English?',
+        'What are they doing right now?',
+        'How can I help you?'
+      ];
+
+      let allCorrect = true;
+      const userAnswers = [q1, q2, q3, q4, q5];
+      for(let i=0; i<targets.length; i++){
+        if(normalizeSimple(userAnswers[i]) !== normalizeSimple(targets[i])){
+          allCorrect = false;
+          break;
+        }
+      }
+
+      if(allCorrect){
+        feedback.textContent = 'Excelente! Todas as perguntas estão corretas. ✅';
+        feedback.style.color = '#4dff9b';
+      }else{
+        feedback.textContent = 'Algumas respostas estão incorretas. Revise as palavras WH- e a estrutura das perguntas.';
+        feedback.style.color = '#ff8aa8';
+      }
+    }
+
+    const writeArea = document.getElementById('write-area');
+    const counterEl = document.getElementById('char-counter');
+    if(writeArea && counterEl){
+      writeArea.addEventListener('input', () => {
+        counterEl.textContent = writeArea.value.length + ' caracteres';
+      });
+    }
+
+    let recording = false;
+    function toggleRecord(){
+      recording = !recording;
+      const btn = document.getElementById('record-btn');
+      const txt = document.getElementById('record-text');
+      const dot = document.getElementById('record-dot');
+      const status = document.getElementById('audio-status');
+      if(!btn || !txt || !dot || !status) return;
+
+      if(recording){
+        btn.classList.add('recording');
+        dot.textContent = '🔴';
+        txt.textContent = 'Praticando agora...';
+        status.innerHTML = 'Momento de prática: fale em voz alta suas WH-Questions. Use: <strong>What time, Where, Why, How much, Who</strong> e outros que você criar! 🎧';
+      }else{
+        btn.classList.remove('recording');
+        dot.textContent = '⏺️';
+        txt.textContent = 'Marcar momento de prática';
+        status.textContent = 'Prática pausada. Clique de novo quando quiser focar na fala.';
+      }
+    }
+
+    function resetPractice(){
+      recording = false;
+      const btn = document.getElementById('record-btn');
+      const txt = document.getElementById('record-text');
+      const dot = document.getElementById('record-dot');
+      const status = document.getElementById('audio-status');
+      if(!btn || !txt || !dot || !status) return;
+
+      btn.classList.remove('recording');
+      dot.textContent = '⏺️';
+      txt.textContent = 'Marcar momento de prática';
+      status.innerHTML = 'Nenhum áudio real é gravado – use o botão como compromisso de prática em voz alta. 🎧';
+    }
+
+    function copyToSpreadsheet(){
+      const text = collectLessonText();
+      if(!navigator.clipboard){
+        alert('Seu navegador não permite cópia automática. Selecione o texto manualmente.');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(()=>{
+        alert('Conteúdo copiado! Cole (Ctrl+V) na sua planilha.');
+      }).catch(()=>{
+        alert('Não foi possível copiar automaticamente. Selecione e copie manualmente.');
+      });
+    }
+
+    function collectLessonText(){
+      const blocks = [];
+      document.querySelectorAll('.card-inner').forEach(inner=>{
+        const clone = inner.cloneNode(true);
+        // Remove interactive elements and non-content parts from the cloned content
+        clone.querySelectorAll('button, input, textarea, select, label, .micro-practice-section, .super-tip, .char-counter, .feedback-message, .controls-row, .export-bar, .footer-nav, .footer-meta, .neon-header, .tabs, .app, .block-container, .example-en, .example-pt, .section-sub, .section-title, .sub-title, .exercise-section').forEach(el=>el.remove());
+        // Clean up extra spaces/newlines
+        let cleanedText = clone.innerText.trim();
+        cleanedText = cleanedText.replace(/\s{2,}/g, ' '); // Replace multiple spaces with single space
+        cleanedText = cleanedText.replace(/\n\s*\n/g, '\n\n'); // Replace multiple newlines with double newline
+        blocks.push(cleanedText);
+      });
+      return blocks.join('\n\n-----------------------------\n\n');
+    }
+
+    async function exportPdf() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'pt', 'a4'); // 'p' for portrait, 'pt' for points, 'a4' for A4 size
+
+        const content = document.querySelector('.panels'); // Select the main content area
+
+        // Temporarily show all panels to capture content for PDF
+        const allPanels = document.querySelectorAll('.panel');
+        allPanels.forEach(panel => panel.style.display = 'block');
+
+        // Capture content with html2canvas
+        const canvas = await html2canvas(content, {
+            scale: 2, // Increase scale for better resolution
+            useCORS: true, // Enable cross-origin images if any
+            windowWidth: content.scrollWidth,
+            windowHeight: content.scrollHeight,
+            x: content.offsetLeft,
+            y: content.offsetTop,
+            width: content.offsetWidth,
+            height: content.offsetHeight
+        });
+
+        // Restore original panel display
+        allPanels.forEach(panel => panel.style.display = 'none');
+        document.querySelector('.panel.active').style.display = 'block'; // Show only the active panel again
+
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = 595; // A4 width in points
+        const pageHeight = 842; // A4 height in points
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+
+        let position = 0;
+
+        doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            doc.addPage();
+            doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
+
+        doc.save('NEXTATION_Lesson_WH_Questions.pdf');
+    }
+
+    // Initial tab display
+    document.addEventListener('DOMContentLoaded', () => {
+      showTab('overview');
+    });
+  </script>
+</body>
+</html>
